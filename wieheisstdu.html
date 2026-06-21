@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcher Tag ist heute?</title>
+<style>
+  :root{
+    --bg1:#FCE9D8; --bg2:#E7E3FF; --ink:#2A2A3C; --muted:#6E6E84;
+    --accent:#5B62F4; --warm:#FF8A5B; --card:#FFFFFF; --soft:#EEF0FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+  }
+  .card{
+    width:100%; max-width:440px; background:var(--card); border-radius:24px;
+    padding:40px 34px; box-shadow:0 24px 60px rgba(42,42,60,.14);
+  }
+  .eyebrow{font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:14px}
+  h1{font-size:30px; font-weight:800; line-height:1.15; letter-spacing:-.5px; margin-bottom:8px}
+  .sub{font-size:15px; color:var(--muted); margin-bottom:26px}
+  label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:8px}
+  input{
+    width:100%; font-size:18px; padding:14px 16px; border:2px solid #E6E6F0; border-radius:14px;
+    outline:none; transition:border-color .15s, box-shadow .15s; font-family:inherit; color:var(--ink);
+  }
+  input:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--soft)}
+  .hint{min-height:20px; font-size:13px; color:var(--warm); margin:8px 2px 0; font-weight:600}
+  button{
+    width:100%; margin-top:18px; font-size:17px; font-weight:700; font-family:inherit; color:#fff;
+    background:var(--accent); border:none; border-radius:14px; padding:15px; cursor:pointer;
+    transition:transform .08s ease, background .15s;
+  }
+  button:hover{background:#4a51e6}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:3px solid var(--warm); outline-offset:2px}
+  /* result */
+  #result{display:none; text-align:center}
+  #result.show{display:block}
+  .greet{font-size:17px; color:var(--muted); margin-bottom:6px}
+  .greet b{color:var(--ink)}
+  .weekday{
+    font-size:54px; font-weight:800; line-height:1.05; letter-spacing:-1px; margin:6px 0 4px;
+    background:linear-gradient(120deg,var(--warm),var(--accent));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .fulldate{font-size:18px; color:var(--ink); font-weight:600}
+  .time{font-size:14px; color:var(--muted); margin-top:10px}
+  .again{
+    margin-top:26px; background:none; color:var(--accent); border:2px solid #E6E6F0;
+  }
+  .again:hover{background:var(--soft)}
+  footer{margin-top:26px; text-align:center; font-size:12px; color:var(--muted)}
+  .anim{animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.anim{animation:none}}
+</style>
+</head>
+<body>
+  <main class="card">
+    <!-- Eingabe -->
+    <section id="form">
+      <div class="eyebrow">Mein erstes Deployment</div>
+      <h1>Wie heisst du?</h1>
+      <p class="sub">Sag mir deinen Namen &ndash; dann verrate ich dir, welcher Tag heute ist.</p>
+      <label for="name">Dein Name</label>
+      <input id="name" type="text" autocomplete="given-name" placeholder="z.&nbsp;B. Friso" autofocus>
+      <div class="hint" id="hint"></div>
+      <button id="go">Los geht&rsquo;s</button>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="result">
+      <p class="greet" id="greet"></p>
+      <div class="weekday" id="weekday"></div>
+      <div class="fulldate" id="fulldate"></div>
+      <p class="time" id="time"></p>
+      <button class="again" id="again">Nochmals</button>
+    </section>
+
+    <footer>Hochgeladen auf GitHub &middot; ver&ouml;ffentlicht mit Vercel</footer>
+  </main>
+
+<script>
+  var nameInput = document.getElementById("name");
+  var hint = document.getElementById("hint");
+  var formSec = document.getElementById("form");
+  var resultSec = document.getElementById("result");
+
+  function greetingFor(h){
+    if (h < 5)  return "Gute Nacht";
+    if (h < 11) return "Guten Morgen";
+    if (h < 17) return "Guten Tag";
+    if (h < 22) return "Guten Abend";
+    return "Gute Nacht";
+  }
+
+  function show(){
+    var name = nameInput.value.trim();
+    if (!name){
+      hint.textContent = "Sag mir zuerst deinen Namen.";
+      nameInput.focus();
+      return;
+    }
+    var now = new Date();
+    document.getElementById("greet").innerHTML = greetingFor(now.getHours()) + ", <b>" + escapeHtml(name) + "</b>!";
+    document.getElementById("weekday").textContent = now.toLocaleDateString("de-CH", { weekday:"long" });
+    document.getElementById("fulldate").textContent = now.toLocaleDateString("de-CH", { day:"numeric", month:"long", year:"numeric" });
+    document.getElementById("time").textContent = "Es ist gerade " + now.toLocaleTimeString("de-CH", { hour:"2-digit", minute:"2-digit" }) + " Uhr.";
+
+    formSec.style.display = "none";
+    resultSec.classList.add("show","anim");
+  }
+
+  function reset(){
+    resultSec.classList.remove("show","anim");
+    formSec.style.display = "block";
+    hint.textContent = "";
+    nameInput.value = "";
+    nameInput.focus();
+  }
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[c];
+    });
+  }
+
+  document.getElementById("go").addEventListener("click", show);
+  document.getElementById("again").addEventListener("click", reset);
+  nameInput.addEventListener("keydown", function(e){ if (e.key === "Enter") show(); });
+  nameInput.addEventListener("input", function(){ hint.textContent = ""; });
+</script>
+</body>
+</html>
